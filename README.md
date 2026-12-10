@@ -58,7 +58,10 @@ HTTP Basic credential and has no individual accounts, roles, audit trail,
 rate limiting, deletion/retention workflow, or production server. Before
 handling real employee data, add appropriate access controls, auditing,
 retention, encrypted storage and backups, and deploy behind HTTPS with a
-production WSGI server and a trusted reverse proxy. Never expose the development
+production WSGI server and a trusted reverse proxy. Configure the WSGI server
+to recognize the external HTTPS scheme and host from that proxy so same-origin
+checks work correctly; trust forwarded headers only from your own proxy.
+Never expose the development
 server publicly or commit credentials. Restrict access to integration tokens and
 configure only trusted endpoints. Browser requests must use the same origin.
 

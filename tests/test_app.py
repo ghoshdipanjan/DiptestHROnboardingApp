@@ -1,5 +1,6 @@
 import base64
 import os
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -71,6 +72,26 @@ class OnboardingTests(unittest.TestCase):
             self.assertIn(b'"name": "Alex Smith"', outbound.data)
         response = self.client.put(f"/api/people/{person_id}", json=self.person, headers=self.headers)
         self.assertEqual(response.json["payroll_status"], "not sent")
+
+    def test_change_during_sync_is_not_marked_sent(self):
+        person_id = self.create_person().json["id"]
+        with patch("app.build_opener") as opener:
+            response_context = opener.return_value.open.return_value
+            response_context.__enter__.return_value.status = 200
+
+            def change_record(*args, **kwargs):
+                with sqlite3.connect(self.app.config["DATABASE"]) as connection:
+                    connection.execute("UPDATE people SET manager=? WHERE id=?", ("New manager", person_id))
+                return response_context
+
+            opener.return_value.open.side_effect = change_record
+            response = self.client.post(f"/api/people/{person_id}/sync/payroll", json={}, headers=self.headers)
+        self.assertEqual(response.json["manager"], "New manager")
+        self.assertEqual(response.json["payroll_status"], "not sent")
+
+    def test_credentials_must_be_configured(self):
+        self.app.config["HR_PASSWORD"] = ""
+        self.assertEqual(self.client.get("/", headers=self.headers).status_code, 503)
 
     def test_assistant_counts_records(self):
         self.create_person()
