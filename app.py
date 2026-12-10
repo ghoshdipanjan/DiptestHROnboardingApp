@@ -1,4 +1,5 @@
 import hmac
+import http.client
 import json
 import os
 import re
@@ -155,8 +156,12 @@ def create_app(config=None):
             return jsonify(error="Person not found."), 404
         url = app.config[system.upper() + "_URL"]
         token = app.config[system.upper() + "_TOKEN"]
-        parsed = urlsplit(url)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        try:
+            parsed = urlsplit(url)
+            hostname = parsed.hostname
+        except ValueError:
+            hostname = None
+        if not hostname or parsed.scheme != "https" or parsed.username or parsed.password:
             return jsonify(error=f"{system.capitalize()} integration is not configured with an HTTPS URL."), 503
         payload = {field: person[field] for field in ("id",) + FIELDS}
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -167,7 +172,7 @@ def create_app(config=None):
             with build_opener(NoRedirect).open(outbound, timeout=10) as response:
                 if not 200 <= response.status < 300:
                     return jsonify(error=f"{system.capitalize()} integration rejected the request."), 502
-        except (HTTPError, URLError, TimeoutError, ValueError):
+        except (HTTPError, URLError, OSError, http.client.HTTPException, ValueError):
             return jsonify(error=f"{system.capitalize()} integration failed. Check its configuration and service logs."), 502
         conditions = " AND ".join(f"{field}=?" for field in FIELDS)
         db().execute(
@@ -186,7 +191,7 @@ def create_app(config=None):
         text = message.lower()
         if "count" in text or "how many" in text:
             count = db().execute("SELECT COUNT(*) FROM people").fetchone()[0]
-            reply = f"There are {count} people in the onboarding directory."
+            reply = f"There {'is' if count == 1 else 'are'} {count} {'person' if count == 1 else 'people'} in the onboarding directory."
         elif "payroll" in text or "identity" in text or "sync" in text:
             reply = "Open a person's record and use Send to payroll or Send to identity. An administrator must configure each integration first."
         elif "edit" in text or "update" in text or "manager" in text or "department" in text:

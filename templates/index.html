@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>People onboarding</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">HR WORKSPACE</p><h1>People onboarding</h1></div>
+    <p>One place to welcome your people.</p>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">YOUR DIRECTORY</p><h2>Make every first day count.</h2><p>Keep employee and contractor details together, then send them to your connected systems.</p></div>
+      <div class="count"><strong id="count">0</strong><span>people onboarded</span></div>
+    </section>
+    <div class="layout">
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">PEOPLE</p><h2>Onboarding directory</h2></div></div>
+        <label for="search">Search people</label>
+        <input id="search" type="search" placeholder="Search by name, department, or manager">
+        <p id="directory-message" class="muted" role="status"></p>
+        <div id="people" class="people"></div>
+      </section>
+      <div class="side">
+        <section class="panel">
+          <p class="eyebrow">PERSON DETAILS</p>
+          <h2 id="form-title">Add a person</h2>
+          <p class="muted">All fields are required.</p>
+          <form id="person-form">
+            <label for="name">Full name</label><input id="name" name="name" maxlength="200" required>
+            <label for="email">Email address</label><input id="email" name="email" type="email" maxlength="200" required>
+            <label for="worker_type">Worker type</label><select id="worker_type" name="worker_type"><option>Employee</option><option>Contractor</option></select>
+            <label for="job_title">Job title</label><input id="job_title" name="job_title" maxlength="200" required>
+            <label for="department">Department</label><input id="department" name="department" maxlength="200" required>
+            <label for="manager">Manager</label><input id="manager" name="manager" maxlength="200" required>
+            <label for="start_date">Start date</label><input id="start_date" name="start_date" type="date" required>
+            <div class="actions"><button type="submit" id="save">Add person</button><button type="button" class="secondary" id="cancel" hidden>Cancel edit</button></div>
+            <p id="form-message" role="status"></p>
+          </form>
+        </section>
+        <section class="panel assistant">
+          <p class="eyebrow">HERE TO HELP</p><h2>Onboarding assistant</h2>
+          <p class="muted">Ask about updating details, connecting systems, or the number of people onboarded.</p>
+          <div id="chat" class="chat" aria-live="polite"><p><strong>Assistant:</strong> Hi! How can I help with onboarding?</p></div>
+          <form id="chat-form" class="chat-form">
+            <label class="sr-only" for="chat-input">Your message</label>
+            <input id="chat-input" maxlength="500" placeholder="Ask a question..." required>
+            <button type="submit">Send</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -75,7 +75,7 @@ class OnboardingTests(unittest.TestCase):
     def test_assistant_counts_records(self):
         self.create_person()
         response = self.client.post("/api/assistant", json={"message": "How many people?"}, headers=self.headers)
-        self.assertIn("1 people", response.json["reply"])
+        self.assertIn("1 person", response.json["reply"])
         self.assertEqual(self.client.post("/api/assistant", json={"message": ""}, headers=self.headers).status_code, 400)
 
 
